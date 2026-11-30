@@ -8,6 +8,7 @@ const registerUser = async(req,res)=>{
             password,
             age
         })
+        console.log(data)
         await data.save()
         res.status(200).json({
             success: true,
