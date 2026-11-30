@@ -1,7 +1,10 @@
-const express=require("express")
-const router=express.Router();
 
-const {registerUser} = require("../controller/userController")
-router.post("/register",registerUser);
+const express = require("express")
+const router = express.Router()
 
-module.exports=router;
+const { registerUser, loginUser } = require("../controller/userController")
+
+router.post("/register", registerUser)
+router.post("/login", loginUser)
+
+module.exports = router

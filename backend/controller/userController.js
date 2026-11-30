@@ -44,32 +44,58 @@ const registerUser = async(req,res)=>{
 }
 
 
+
 const loginUser = async (req, res) => {
     try {
         const { email, password } = req.body;
-        
-        if (user.password !== password) {
+
+        console.log("Login Request:", email);
+
+        if (!email || !password) {
+            return res.status(400).json({
+                success: false,
+                message: "All fields are required"
+            });
+        }
+
+        const userdata = await User.findOne({ email });
+
+        console.log("Found User:", userdata);
+
+        if (!userdata) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found"
+            });
+        }
+
+        if (userdata.password !== password) {
             return res.status(401).json({
                 success: false,
                 message: "Incorrect password"
             });
         }
 
-        
         return res.status(200).json({
             success: true,
             message: "Login successful",
             data: {
-                name: user.name,
-                email: user.email,
-                age: user.age
+                name: userdata.name,
+                email: userdata.email,
+                age: userdata.age
             }
         });
 
     } catch (error) {
-        console.log(error);
-        };
+        console.log("Login Error:", error.message);
+
+        return res.status(500).json({
+            success: false,
+            message: "Login failed",
+            data: error.message
+        });
     }
+}
 
 
-module.exports = {registerUser,loginUser};
+module.exports = { registerUser, loginUser }
