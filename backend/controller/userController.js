@@ -1,8 +1,10 @@
+const user = require("../models/user")
 const User = require("../models/user")
+const bcrypt=require("bcrypt")
 const registerUser = async(req,res)=>{
     try{
         const {name,email,password,age}=req.body
-        
+
        {/* if(!name||!email||!password||!age){
             return res.status(400).json({
                 success: false,
@@ -21,11 +23,11 @@ const registerUser = async(req,res)=>{
             })
 
         }
-        
+        const hasedpassword=await bcrypt.hash(password,5)
         const data=new User({
             name,
             email,
-            password,
+            password: hasedpassword,
             age
         })
         console.log(data)
@@ -87,9 +89,11 @@ const loginUser = async (req, res) => {
                 message: "User not found"
             });
         }
-
-        if (userdata.password !== password) {
-            return res.status(401).json({
+        const validpassword=await bcrypt.compare(
+            password,userdata.password
+        )
+        if (!validpassword) {
+            return res.status(400).json({
                 success: false,
                 message: "Incorrect password"
             });
