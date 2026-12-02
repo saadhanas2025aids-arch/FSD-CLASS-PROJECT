@@ -27,6 +27,7 @@ function Login() {
         console.log("Login Response:", response.data);
 
         if (response.data.success) {
+          localStorage.setItem("token", response.data.token)
             alert("Successful Login");
 
             navigate("/dashboard", {
