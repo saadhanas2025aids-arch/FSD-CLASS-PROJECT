@@ -1,5 +1,6 @@
 const express = require("express")
 const cors=require("cors")
+const {errormiddleware} = require("./middleware/errorhandlingmiddleware")
 
 const dotenv=require("dotenv")
 const connectDB = require("./config/db")
@@ -17,7 +18,7 @@ app.use(express.json())
 
 app.use("/api/users",userRoutes);
 app.use("/api/auth",authRoutes)
-
+app.use(errormiddleware)
 
 
 app.get("/api/get", (req,res)=>{
