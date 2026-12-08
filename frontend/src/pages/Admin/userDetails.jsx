@@ -47,7 +47,7 @@ function Details() {
     <>
       {userdata.length>0 ? (
         <div className="bg-amber-200 h-screen w-full">
-          <h1>Admin Dashboard</h1>
+          <h1>Admin  Dashboard</h1>
           <table className="bg-white border-amber-500 m-5 border-2 w-[70%] ">
             <thead className="border-b-2 bg-gray-200">
               <tr>
