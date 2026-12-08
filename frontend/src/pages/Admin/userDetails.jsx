@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import API from "../../components/api";
+import API from "../../components/FormSchema/api";
 import { useState } from "react";
 
 function Details() {
