@@ -26,4 +26,12 @@ router.patch("/updateUserDetails",
     authorizedrole("admin"),
     updateUserDetails
 );
+
+router.post(
+  "/upload-profile-photo",
+  authmiddleware,
+  upload.single("profilePhoto"),
+  uploadProfilePhoto
+);
+
 module.exports = router;
