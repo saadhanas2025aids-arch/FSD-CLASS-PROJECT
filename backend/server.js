@@ -1,3 +1,4 @@
+require("dns").setServers(["8.8.8.8", "8.8.4.4"]);
 const express = require("express")
 const cors=require("cors")
 const {errormiddleware} = require("./middleware/errorhandlingmiddleware")
@@ -15,6 +16,7 @@ const app=express()
 
 const allowedorigins=[
     "http://localhost:5173",
+    "https://fsd-class-project-imn6.vercel.app"
 ]
 
 const corsOptions = {
