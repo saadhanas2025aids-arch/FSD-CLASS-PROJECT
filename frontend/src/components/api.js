@@ -1,6 +1,6 @@
 import axios from "axios"
 const API =axios.create({
-    baseURL: "http://localhost:5001"
+    baseURL: "https://fsd-class-project-4do3.vercel.app"
 
 })
 

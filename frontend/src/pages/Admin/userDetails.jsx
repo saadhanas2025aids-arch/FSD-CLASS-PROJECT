@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import API from "../../components/FormSchema/api";
+import API from "../../components/api";
 import { useState } from "react";
 
 function Details() {
@@ -23,9 +23,11 @@ function Details() {
       console.error(error.response.data);
     }
   };
+
   useEffect(() => {
     getdata();
   }, []);
+  
   const handledelete = async (userID) => {
     try {
       const response = await API.delete(`/api/user/delete/${userID}`, {
