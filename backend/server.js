@@ -14,6 +14,7 @@ const authRoutes=require("./routes/authRoutes")
 
 
 const app=express()
+app.set("trust proxy",1);
 
 const allowedorigins=[
     "http://localhost:5173",
