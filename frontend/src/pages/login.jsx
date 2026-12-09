@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from "axios";
 import { jwtDecode } from "jwt-decode";
+import API from '../components/api';
 
 function Login() {
   const navigate = useNavigate();
@@ -18,8 +19,7 @@ function Login() {
     try {
       console.log("Sending login data:", logindata);
 
-      const response = await axios.post(
-        "http://localhost:5001/api/auth/login",
+      const response = await API.post("/api/auth/login",
         logindata
       );
 
