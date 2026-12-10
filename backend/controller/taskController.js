@@ -1,14 +1,30 @@
 
 const Task = require("../models/tasks");
+
 const createTask = async(req,res,next) => {
     try{
-        const {title, description, dueDate} = req.body;
+        const {title, description, dueDate, projectId} = req.body;
+
+        const Project = require("../models/projects");
+
+        const project = await Project.findOne({
+            _id: projectId,
+            userId: req.user.id
+        });
+
+        if(!project){
+            return res.status(404).json({
+                success: false,
+                message: "Project not found"
+            });
+        }
 
         const task = await Task.create({
             title,
             description,
             dueDate,
-            userId: req.user.id
+            userId: req.user.id,
+            projectId
         });
 
         res.status(200).json({
@@ -23,11 +39,37 @@ const createTask = async(req,res,next) => {
 };
 
 
+
 const getTasks = async(req,res,next) => {
     try{
-        const tasks = await Task.find({
-            userId: req.user.id
-        });
+        const {projectId} = req.params;
+
+        let tasks;
+
+        if(projectId){
+            const Project = require("../models/projects");
+
+            const project = await Project.findOne({
+                _id: projectId,
+                userId: req.user.id
+            });
+
+            if(!project){
+                return res.status(404).json({
+                    success: false,
+                    message: "Project not found"
+                });
+            }
+
+            tasks = await Task.find({
+                userId: req.user.id,
+                projectId: projectId
+            });
+        }else{
+            tasks = await Task.find({
+                userId: req.user.id
+            });
+        }
 
         res.status(200).json({
             success: true,

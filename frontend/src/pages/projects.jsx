@@ -1,8 +1,11 @@
 
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import API from "../components/api";
 
 function Projects(){
+
+    const navigate = useNavigate();
 
     const [title,setTitle] = useState("");
     const [description,setDescription] = useState("");
@@ -331,7 +334,7 @@ function Projects(){
                                                         </td>
 
                                                         <td className="p-4">
-                                                            <div className="flex gap-2">
+                                                            <div className="flex flex-wrap gap-2">
 
                                                                 <button
                                                                     className="bg-blue-500 text-white px-3 py-1 rounded hover:bg-blue-600"
@@ -345,6 +348,13 @@ function Projects(){
                                                                     onClick={()=>deleteProject(project._id)}
                                                                 >
                                                                     Delete
+                                                                </button>
+
+                                                                <button
+                                                                    className="bg-indigo-600 text-white px-3 py-1 rounded hover:bg-indigo-700"
+                                                                    onClick={() => navigate(`/projects/${project._id}/tasks`)}
+                                                                >
+                                                                    View Tasks
                                                                 </button>
 
                                                             </div>

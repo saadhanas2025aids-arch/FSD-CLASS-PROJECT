@@ -1,202 +1,12 @@
-{/*
+
 import { useState } from "react";
+import { useParams } from "react-router-dom";
 import API from "../components/api";
 
 function Tasks(){
-    const [title,setTitle] = useState("");
-    const [description,setDescription] = useState("");
-    const [dueDate,setDueDate] = useState("");
-    const [tasks,setTasks] = useState([]);
-    const [showTasks,setShowTasks] = useState(false);
-    const [editId,setEditId] = useState("");
 
-    async function createTask(){
-        const response = await API.post("/api/tasks/createtask", {
-            title,
-            description,
-            dueDate
-        });
+    const { projectId } = useParams();
 
-        console.log(response.data);
-
-        setTitle("");
-        setDescription("");
-        setDueDate("");
-
-        if(showTasks){
-            getTasks();
-        }
-    }
-
-    async function getTasks(){
-        const response = await API.get("/api/tasks/gettasks");
-        setTasks(response.data.data);
-        setShowTasks(true);
-    }
-
-    function editTask(task){
-        setEditId(task._id);
-        setTitle(task.title);
-        setDescription(task.description);
-        setDueDate(task.dueDate.split("T")[0]);
-    }
-
-    async function updateTask(){
-        const response = await API.put(
-            `/api/tasks/updatetask/${editId}`,
-            {
-                title,
-                description,
-                dueDate
-            }
-        );
-
-        console.log(response.data);
-
-        setTitle("");
-        setDescription("");
-        setDueDate("");
-        setEditId("");
-
-        getTasks();
-    }
-
-    async function deleteTask(id){
-        const confirmDelete = window.confirm("Are you sure you want to delete this task?");
-
-        if(confirmDelete){
-            const response = await API.delete(`/api/tasks/deletetask/${id}`);
-
-            console.log(response.data);
-
-            getTasks();
-        }
-    }
-
-    return (
-        <div className="p-6">
-
-            <h2 className="text-2xl font-bold mb-5">Tasks</h2>
-
-            <div className="bg-white shadow rounded-lg p-5 mb-6">
-
-                <input
-                    className="border rounded p-2 w-full mb-3"
-                    type="text"
-                    placeholder="Enter the task title"
-                    value={title}
-                    onChange={(e)=>setTitle(e.target.value)}
-                />
-
-                <textarea
-                    className="border rounded p-2 w-full mb-3"
-                    placeholder="Enter the task description"
-                    value={description}
-                    onChange={(e)=>setDescription(e.target.value)}
-                />
-
-                <input
-                    className="border rounded p-2 w-full mb-3"
-                    type="date"
-                    value={dueDate}
-                    onChange={(e)=>setDueDate(e.target.value)}
-                />
-
-                {editId ? (
-                    <button
-                        className="bg-orange-500 text-white px-5 py-2 rounded hover:bg-orange-600"
-                        onClick={updateTask}
-                    >
-                        Update Task
-                    </button>
-                ) : (
-                    <button
-                        className="bg-blue-600 text-white px-5 py-2 rounded hover:bg-blue-700"
-                        onClick={createTask}
-                    >
-                        Add Task
-                    </button>
-                )}
-
-            </div>
-
-            <button
-                className="bg-green-600 text-white px-5 py-2 rounded hover:bg-green-700 mb-4"
-                onClick={getTasks}
-            >
-                Task List
-            </button>
-
-            {showTasks && (
-                <div className="overflow-x-auto bg-white shadow rounded-lg">
-
-                    <table className="w-full text-left border-collapse">
-
-                        <thead className="bg-gray-100">
-                            <tr>
-                                <th className="p-3 border">Title</th>
-                                <th className="p-3 border">Description</th>
-                                <th className="p-3 border">Due Date</th>
-                                <th className="p-3 border">Status</th>
-                                <th className="p-3 border">Actions</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-                            {tasks.length > 0 ? (
-                                tasks.map((task)=>{
-                                    return (
-                                        <tr key={task._id} className="hover:bg-gray-50">
-                                            <td className="p-3 border">{task.title}</td>
-                                            <td className="p-3 border">{task.description}</td>
-                                            <td className="p-3 border">
-                                                {new Date(task.dueDate).toLocaleDateString()}
-                                            </td>
-                                            <td className="p-3 border">{task.status}</td>
-
-                                            <td className="p-3 border">
-                                                <button
-                                                    className="bg-yellow-500 text-white px-3 py-1 rounded mr-2"
-                                                    onClick={()=>editTask(task)}
-                                                >
-                                                    Edit
-                                                </button>
-
-                                                <button
-                                                    className="bg-red-600 text-white px-3 py-1 rounded"
-                                                    onClick={()=>deleteTask(task._id)}
-                                                >
-                                                    Delete
-                                                </button>
-                                            </td>
-                                        </tr>
-                                    )
-                                })
-                            ) : (
-                                <tr>
-                                    <td colSpan="5" className="p-4 text-center text-gray-500">
-                                        No tasks found
-                                    </td>
-                                </tr>
-                            )}
-                        </tbody>
-
-                    </table>
-
-                </div>
-            )}
-
-        </div>
-    )
-};
-
-export default Tasks;*/}
-
-
-import { useState } from "react";
-import API from "../components/api";
-
-function Tasks(){
     const [title,setTitle] = useState("");
     const [description,setDescription] = useState("");
     const [dueDate,setDueDate] = useState("");
@@ -207,10 +17,17 @@ function Tasks(){
     const [filterStatus,setFilterStatus] = useState("All");
 
     async function createTask(){
+
+        if(!projectId){
+            alert("Please select a project first!");
+            return;
+        }
+
         const response = await API.post("/api/tasks/createtask", {
             title,
             description,
-            dueDate
+            dueDate,
+            projectId
         });
 
         console.log(response.data);
@@ -225,7 +42,15 @@ function Tasks(){
     }
 
     async function getTasks(){
-        const response = await API.get("/api/tasks/gettasks");
+
+        let response;
+
+        if(projectId){
+            response = await API.get(`/api/tasks/gettasks/${projectId}`);
+        }else{
+            response = await API.get("/api/tasks/gettasks");
+        }
+
         setTasks(response.data.data);
         setShowTasks(true);
     }
@@ -238,6 +63,7 @@ function Tasks(){
     }
 
     async function updateTask(){
+
         const response = await API.put(
             `/api/tasks/updatetask/${editId}`,
             {
@@ -258,6 +84,7 @@ function Tasks(){
     }
 
     async function deleteTask(id){
+
         const confirmDelete = window.confirm(
             "Are you sure you want to delete this task?"
         );
@@ -268,20 +95,27 @@ function Tasks(){
             );
 
             console.log(response.data);
+
             getTasks();
         }
     }
-    async function completeTask(task){
-    const response = await API.put(`/api/tasks/updatetask/${task._id}`, {
-        title: task.title,
-        description: task.description,
-        dueDate: task.dueDate,
-        status: "Completed"
-    });
 
-    console.log(response.data);
-    getTasks();
-}
+    async function completeTask(task){
+
+        const response = await API.put(
+            `/api/tasks/updatetask/${task._id}`,
+            {
+                title: task.title,
+                description: task.description,
+                dueDate: task.dueDate,
+                status: "Completed"
+            }
+        );
+
+        console.log(response.data);
+
+        getTasks();
+    }
 
     function cancelEdit(){
         setEditId("");
@@ -313,17 +147,22 @@ function Tasks(){
             <div className="max-w-6xl mx-auto">
 
                 <div className="mb-8">
+
                     <p className="text-indigo-600 font-semibold mb-2">
                         TASK MANAGEMENT
                     </p>
 
                     <h1 className="text-3xl md:text-4xl font-bold text-gray-800">
-                        My Tasks
+                        {projectId ? "Project Tasks" : "My Tasks"}
                     </h1>
 
                     <p className="text-gray-500 mt-2">
-                        Organize your work and manage your daily activities.
+                        {projectId
+                            ? "Manage tasks belonging to this project."
+                            : "View and manage your tasks."
+                        }
                     </p>
+
                 </div>
 
                 {/* Summary Cards */}
@@ -440,7 +279,6 @@ function Tasks(){
 
                     {showTasks && (
                         <>
-                            {/* Search and Filter */}
 
                             <div className="flex flex-col md:flex-row gap-3 mb-5">
 
@@ -464,8 +302,6 @@ function Tasks(){
 
                             </div>
 
-                            {/* Table */}
-
                             <div className="overflow-x-auto">
 
                                 <table className="w-full text-left">
@@ -481,6 +317,7 @@ function Tasks(){
                                     </thead>
 
                                     <tbody>
+
                                         {filteredTasks.length > 0 ? (
                                             filteredTasks.map((task)=>{
                                                 return (
@@ -488,6 +325,7 @@ function Tasks(){
                                                         key={task._id}
                                                         className="border-b hover:bg-indigo-50"
                                                     >
+
                                                         <td className="p-4 font-semibold text-gray-800">
                                                             {task.title}
                                                         </td>
@@ -511,7 +349,7 @@ function Tasks(){
                                                         </td>
 
                                                         <td className="p-4">
-                                                            <div className="flex gap-2">
+                                                            <div className="flex flex-wrap gap-2">
 
                                                                 <button
                                                                     className="bg-blue-500 text-white px-3 py-1 rounded hover:bg-blue-600"
@@ -526,17 +364,19 @@ function Tasks(){
                                                                 >
                                                                     Delete
                                                                 </button>
+
                                                                 {task.status === "Pending" && (
-    <button
-        className="bg-green-600 text-white px-3 py-1 rounded"
-        onClick={() => completeTask(task)}
-    >
-        Mark as Completed
-    </button>
-)}
+                                                                    <button
+                                                                        className="bg-green-600 text-white px-3 py-1 rounded"
+                                                                        onClick={() => completeTask(task)}
+                                                                    >
+                                                                        Mark as Completed
+                                                                    </button>
+                                                                )}
 
                                                             </div>
                                                         </td>
+
                                                     </tr>
                                                 )
                                             })
@@ -547,11 +387,13 @@ function Tasks(){
                                                 </td>
                                             </tr>
                                         )}
+
                                     </tbody>
 
                                 </table>
 
                             </div>
+
                         </>
                     )}
 
@@ -566,8 +408,7 @@ function Tasks(){
             </div>
 
         </div>
-    )
-};
+    );
+}
 
 export default Tasks;
-

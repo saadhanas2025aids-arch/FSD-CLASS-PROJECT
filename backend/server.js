@@ -6,6 +6,7 @@ const limiter = require("./middleware/ratelimitmiddleware");
 const dotenv=require("dotenv")
 const connectDB = require("./config/db")
 const taskRoutes = require("./routes/taskRoutes");
+const teamRoutes = require("./routes/teamRoutes");
 dotenv.config()
 connectDB()
 
@@ -45,6 +46,7 @@ app.use("/api/users",limiter,userRoutes);
 app.use("/api/auth",limiter,authRoutes)
 app.use("/api/tasks",limiter, taskRoutes);
 app.use("/api/projects", limiter, projectRoutes);
+app.use("/api/teams", limiter,teamRoutes);
 app.use(errormiddleware)
 
 app.get("/api/get", (req,res)=>{

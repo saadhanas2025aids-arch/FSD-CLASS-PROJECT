@@ -21,6 +21,7 @@ router.get("/gettasks",
     authmiddleware,
     getTasks
 );
+router.get("/gettasks/:projectId", authmiddleware, getTasks);
 
 router.put("/updatetask/:id", authmiddleware, updateTask);
 router.delete("/deletetask/:id", authmiddleware, deleteTask);
