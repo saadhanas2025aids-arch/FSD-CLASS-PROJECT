@@ -11,6 +11,7 @@ connectDB()
 
 const userRoutes=require("./routes/userRoutes")
 const authRoutes=require("./routes/authRoutes")
+const projectRoutes = require("./routes/projectRoutes");
 
 
 const app=express()
@@ -43,6 +44,7 @@ app.use(limiter);
 app.use("/api/users",limiter,userRoutes);
 app.use("/api/auth",limiter,authRoutes)
 app.use("/api/tasks",limiter, taskRoutes);
+app.use("/api/projects", limiter, projectRoutes);
 app.use(errormiddleware)
 
 app.get("/api/get", (req,res)=>{

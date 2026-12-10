@@ -38,7 +38,7 @@ function Login() {
             state: response.data.data
           });
         } else if (decode.role === "admin") {
-          navigate("/admindashboard");
+          navigate("/admin/admindashboard");
         }
       }
     }
