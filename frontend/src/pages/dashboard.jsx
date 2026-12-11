@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import API from "../components/api";
@@ -49,7 +50,7 @@ function Dashboard() {
                     </p>
 
                     <h1 className="text-2xl md:text-3xl font-bold">
-                        Welcome, {userdata.username || "User"}
+                        Welcome, {userdata.name || "User"}
                     </h1>
 
                     <p className="mt-2 text-sm text-indigo-100">
@@ -62,6 +63,85 @@ function Dashboard() {
                     >
                         Manage My Tasks
                     </button>
+
+                </div>
+
+                {/* Dashboard Modules */}
+
+                <h2 className="text-2xl font-bold text-gray-800 mb-5">
+                    Explore Your Workspace
+                </h2>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-8">
+
+                    {/* Tasks Card */}
+
+                    <div
+                        onClick={() => navigate("/tasks")}
+                        className="bg-white p-6 rounded-xl shadow-md border-t-4 border-indigo-500 cursor-pointer hover:shadow-xl hover:-translate-y-1 transition duration-300"
+                    >
+                        <div className="w-12 h-12 bg-indigo-100 rounded-xl flex items-center justify-center text-2xl mb-4">
+                            📋
+                        </div>
+
+                        <h3 className="text-xl font-bold text-gray-800">
+                            Tasks
+                        </h3>
+
+                        <p className="text-gray-500 text-sm mt-2">
+                            Create, update and manage your daily tasks.
+                        </p>
+
+                        <p className="text-indigo-600 font-semibold mt-5">
+                            Explore Tasks →
+                        </p>
+                    </div>
+
+                    {/* Projects Card */}
+
+                    <div
+                        onClick={() => navigate("/projects")}
+                        className="bg-white p-6 rounded-xl shadow-md border-t-4 border-purple-500 cursor-pointer hover:shadow-xl hover:-translate-y-1 transition duration-300"
+                    >
+                        <div className="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center text-2xl mb-4">
+                            📁
+                        </div>
+
+                        <h3 className="text-xl font-bold text-gray-800">
+                            Projects
+                        </h3>
+
+                        <p className="text-gray-500 text-sm mt-2">
+                            Organize your projects and track progress.
+                        </p>
+
+                        <p className="text-purple-600 font-semibold mt-5">
+                            Explore Projects →
+                        </p>
+                    </div>
+
+                    {/* Teams Card */}
+
+                    <div
+                        onClick={() => navigate("/team")}
+                        className="bg-white p-6 rounded-xl shadow-md border-t-4 border-green-500 cursor-pointer hover:shadow-xl hover:-translate-y-1 transition duration-300"
+                    >
+                        <div className="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center text-2xl mb-4">
+                            👥
+                        </div>
+
+                        <h3 className="text-xl font-bold text-gray-800">
+                            Teams
+                        </h3>
+
+                        <p className="text-gray-500 text-sm mt-2">
+                            Connect with members and manage your teams.
+                        </p>
+
+                        <p className="text-green-600 font-semibold mt-5">
+                            Explore Teams →
+                        </p>
+                    </div>
 
                 </div>
 
@@ -144,16 +224,20 @@ function Dashboard() {
                             View All Tasks
                         </button>
                     </div>
+
                     <div className="bg-white p-6 rounded-xl shadow">
+
                         <h2 className="text-xl font-bold text-gray-800 mb-4">
                             Quick Actions
                         </h2>
+
                         <button
                             className="w-full bg-indigo-600 text-white p-4 rounded-lg mb-3 hover:bg-indigo-700"
                             onClick={() => navigate("/tasks")}
                         >
                             + Create New Task
                         </button>
+
                         <button
                             className="w-full bg-purple-100 text-purple-700 p-4 rounded-lg hover:bg-purple-200"
                             onClick={() => navigate("/tasks")}
@@ -170,4 +254,5 @@ function Dashboard() {
         </div>
     );
 }
+
 export default Dashboard;

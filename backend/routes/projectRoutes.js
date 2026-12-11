@@ -6,7 +6,8 @@ const {
     createProject,
     getProjects,
     updateProject,
-    deleteProject
+    deleteProject,
+    allocateTeam
 } = require("../controller/projectController");
 
 const authmiddleware = require("../middleware/authmiddleware");
@@ -18,5 +19,7 @@ router.get("/getprojects", authmiddleware, getProjects);
 router.put("/updateproject/:id", authmiddleware, updateProject);
 
 router.delete("/deleteproject/:id", authmiddleware, deleteProject);
+
+router.put("/allocateteam/:id", authmiddleware, allocateTeam);
 
 module.exports = router;

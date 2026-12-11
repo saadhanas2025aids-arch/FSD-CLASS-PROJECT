@@ -10,7 +10,7 @@ const taskSchema = new mongoose.Schema({
         type: String,
         required: true
     },
-    status: {
+    status: {  
         type: String,
         default: "Pending"
     },
@@ -31,3 +31,4 @@ const taskSchema = new mongoose.Schema({
 });
 
 module.exports = mongoose.model("task", taskSchema);
+   

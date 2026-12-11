@@ -21,3 +21,4 @@ const authorizedrole = (...allowedRoles)=>{
 }
 
 module.exports = authorizedrole;
+

@@ -84,6 +84,7 @@ const getTeamById = async (req, res) => {
 
 
 // Add Member Using Email
+
 const addMember = async (req, res) => {
     try {
         const { email } = req.body;
@@ -97,14 +98,16 @@ const addMember = async (req, res) => {
             });
         }
 
-        if (team.leader.toString() !== req.user.id) {
+        if (String(team.leader) !== String(req.user.id)) {
             return res.status(403).json({
                 success: false,
                 message: "Only team leader can add members"
             });
         }
 
-        const user = await User.findOne({ email });
+        const user = await User.findOne({
+            email: email.trim().toLowerCase()
+        });
 
         if (!user) {
             return res.status(404).json({
@@ -113,7 +116,9 @@ const addMember = async (req, res) => {
             });
         }
 
-        if (team.members.includes(user._id)) {
+        if (team.members.some(
+            member => String(member) === String(user._id)
+        )) {
             return res.status(400).json({
                 success: false,
                 message: "User is already a team member"
@@ -152,7 +157,7 @@ const removeMember = async (req, res) => {
             });
         }
 
-        if (team.leader.toString() !== req.user.id) {
+        if (String(team.leader) !== String(req.user.id)) {
             return res.status(403).json({
                 success: false,
                 message: "Only team leader can remove members"
@@ -201,7 +206,7 @@ const updateTeam = async (req, res) => {
             });
         }
 
-        if (team.leader.toString() !== req.user.id) {
+        if (String(team.leader) !== String(req.user.id)) {
             return res.status(403).json({
                 success: false,
                 message: "Only team leader can update team"
@@ -240,7 +245,7 @@ const deleteTeam = async (req, res) => {
             });
         }
 
-        if (team.leader.toString() !== req.user.id) {
+        if (String(team.leader) !== String(req.user.id)) {
             return res.status(403).json({
                 success: false,
                 message: "Only team leader can delete team"

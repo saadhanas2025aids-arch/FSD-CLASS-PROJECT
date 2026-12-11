@@ -18,30 +18,86 @@ function Projects(){
     const [search,setSearch] = useState("");
     const [filterStatus,setFilterStatus] = useState("All");
 
+    const [teams,setTeams] = useState([]);
+    const [selectedTeams,setSelectedTeams] = useState({});
+
+    // Create Project
     async function createProject(){
-        const response = await API.post("/api/projects/createproject", {
-            title,
-            description,
-            dueDate
-        });
+        try{
+            const response = await API.post("/api/projects/createproject", {
+                title,
+                description,
+                dueDate
+            });
 
-        console.log(response.data);
+            console.log(response.data);
 
-        setTitle("");
-        setDescription("");
-        setDueDate("");
+            setTitle("");
+            setDescription("");
+            setDueDate("");
 
-        if(showProjects){
-            getProjects();
+            alert("Project created successfully");
+
+            if(showProjects){
+                getProjects();
+            }
+
+        }catch(error){
+            alert(error.response?.data?.message || "Unable to create project");
         }
     }
 
+    // Get Projects
     async function getProjects(){
-        const response = await API.get("/api/projects/getprojects");
-        setProjects(response.data.data);
-        setShowProjects(true);
+        try{
+            const response = await API.get("/api/projects/getprojects");
+
+            setProjects(response.data.data);
+            setShowProjects(true);
+
+            getTeams();
+
+        }catch(error){
+            alert(error.response?.data?.message || "Unable to fetch projects");
+        }
     }
 
+    // Get Teams
+    async function getTeams(){
+        try{
+            const response = await API.get("/api/teams/get");
+            setTeams(response.data.data);
+        }catch(error){
+            console.log("Get Teams Error:", error);
+            alert(error.response?.data?.message || "Unable to fetch teams");
+        }
+    }
+
+    // Allocate Team
+    async function allocateTeam(projectId){
+        const teamId = selectedTeams[projectId];
+
+        if(!teamId){
+            alert("Please select a team");
+            return;
+        }
+
+        try{
+            const response = await API.put(
+                `/api/projects/allocateteam/${projectId}`,
+                { teamId }
+            );
+
+            alert(response.data.message);
+
+            getProjects();
+
+        }catch(error){
+            alert(error.response?.data?.message || "Unable to allocate team");
+        }
+    }
+
+    // Edit Project
     function editProject(project){
         setEditId(project._id);
         setTitle(project.title);
@@ -50,38 +106,51 @@ function Projects(){
         setStatus(project.status);
     }
 
+    // Update Project
     async function updateProject(){
-        const response = await API.put(
-            `/api/projects/updateproject/${editId}`,
-            {
-                title,
-                description,
-                dueDate,
-                status
-            }
-        );
+        try{
+            const response = await API.put(
+                `/api/projects/updateproject/${editId}`,
+                {
+                    title,
+                    description,
+                    dueDate,
+                    status
+                }
+            );
 
-        console.log(response.data);
+            console.log(response.data);
 
-        cancelEdit();
-        getProjects();
+            cancelEdit();
+            getProjects();
+
+        }catch(error){
+            alert(error.response?.data?.message || "Unable to update project");
+        }
     }
 
+    // Delete Project
     async function deleteProject(id){
         const confirmDelete = window.confirm(
             "Are you sure you want to delete this project?"
         );
 
         if(confirmDelete){
-            const response = await API.delete(
-                `/api/projects/deleteproject/${id}`
-            );
+            try{
+                const response = await API.delete(
+                    `/api/projects/deleteproject/${id}`
+                );
 
-            console.log(response.data);
-            getProjects();
+                console.log(response.data);
+                getProjects();
+
+            }catch(error){
+                alert(error.response?.data?.message || "Unable to delete project");
+            }
         }
     }
 
+    // Cancel Edit
     function cancelEdit(){
         setEditId("");
         setTitle("");
@@ -90,6 +159,7 @@ function Projects(){
         setStatus("Planning");
     }
 
+    // Search and Filter
     const filteredProjects = projects.filter((project)=>{
         const matchesSearch = project.title.toLowerCase().includes(search.toLowerCase());
 
@@ -99,6 +169,7 @@ function Projects(){
         return matchesSearch && matchesStatus;
     });
 
+    // Project Statistics
     const planningProjects = projects.filter(
         (project)=>project.status === "Planning"
     ).length;
@@ -262,6 +333,8 @@ function Projects(){
                     {showProjects && (
                         <>
 
+                            {/* Search and Filter */}
+
                             <div className="flex flex-col md:flex-row gap-3 mb-5">
 
                                 <input
@@ -285,6 +358,8 @@ function Projects(){
 
                             </div>
 
+                            {/* Projects Table */}
+
                             <div className="overflow-x-auto">
 
                                 <table className="w-full text-left">
@@ -295,6 +370,7 @@ function Projects(){
                                             <th className="p-4">Description</th>
                                             <th className="p-4">Due Date</th>
                                             <th className="p-4">Status</th>
+                                            <th className="p-4">Assigned Team</th>
                                             <th className="p-4">Actions</th>
                                         </tr>
                                     </thead>
@@ -333,6 +409,43 @@ function Projects(){
                                                             </span>
                                                         </td>
 
+                                                        {/* Assigned Team */}
+
+                                                        <td className="p-4">
+                                                            <div className="flex flex-col gap-2">
+
+                                                                <select
+                                                                    className="border rounded p-2"
+                                                                    value={selectedTeams[project._id] || (project.teamId || "")}
+                                                                    onChange={(e)=>setSelectedTeams({
+                                                                        ...selectedTeams,
+                                                                        [project._id]: e.target.value
+                                                                    })}
+                                                                >
+                                                                    <option value="">Select Team</option>
+
+                                                                    {teams.map((team)=>{
+                                                                        return (
+                                                                            <option key={team._id} value={team._id}>
+                                                                                {team.name}
+                                                                            </option>
+                                                                        )
+                                                                    })}
+
+                                                                </select>
+
+                                                                <button
+                                                                    className="bg-purple-600 text-white px-3 py-1 rounded hover:bg-purple-700"
+                                                                    onClick={()=>allocateTeam(project._id)}
+                                                                >
+                                                                    Allocate
+                                                                </button>
+
+                                                            </div>
+                                                        </td>
+
+                                                        {/* Actions */}
+
                                                         <td className="p-4">
                                                             <div className="flex flex-wrap gap-2">
 
@@ -365,7 +478,7 @@ function Projects(){
                                             })
                                         ) : (
                                             <tr>
-                                                <td colSpan="5" className="p-6 text-center text-gray-500">
+                                                <td colSpan="6" className="p-6 text-center text-gray-500">
                                                     No projects found.
                                                 </td>
                                             </tr>
